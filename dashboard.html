@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resource Planning Dashboard 2025</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loader" class="loader-container">
+        <div class="loader">
+            <div class="loader-bar"></div>
+            <div class="loader-text">Loading Resource Data...</div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app" style="display: none;">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1>
+                    <span class="gradient-text">Resource Planning Dashboard 2025</span>
+                </h1>
+                <p class="subtitle">Historical Analysis • Scenario Planning • Strategic Insights</p>
+            </div>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tab-container">
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab(event, 'dashboard')">
+                    <span class="tab-icon">📈</span>
+                    <span class="tab-text">Dashboard Overview</span>
+                </button>
+                <button class="tab" onclick="switchTab(event, 'historical')">
+                    <span class="tab-icon">📊</span>
+                    <span class="tab-text">Historical Analysis</span>
+                </button>
+                <button class="tab" onclick="switchTab(event, 'scenarios')">
+                    <span class="tab-icon">🚀</span>
+                    <span class="tab-text">Scenario Builder</span>
+                </button>
+                <button class="tab" onclick="switchTab(event, 'insights')">
+                    <span class="tab-icon">💡</span>
+                    <span class="tab-text">Strategic Insights</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Dashboard Overview Tab -->
+        <div id="dashboard" class="content active">
+            <div class="dashboard-grid">
+                <div class="metric-card">
+                    <div class="metric-icon">📊</div>
+                    <div class="metric-value" id="total-jobs">8,203</div>
+                    <div class="metric-label">Total Historical Jobs</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">⏱️</div>
+                    <div class="metric-value" id="total-hours">32,260</div>
+                    <div class="metric-label">Total Hours Tracked</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">⚡</div>
+                    <div class="metric-value" id="avg-hours">3.93</div>
+                    <div class="metric-label">Avg Hours per Job</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">🏢</div>
+                    <div class="metric-value" id="key-accounts">15</div>
+                    <div class="metric-label">Key Accounts</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">👥</div>
+                    <div class="metric-value" id="current-fte">11.5</div>
+                    <div class="metric-label">Current FTE (Medium)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-icon">✅</div>
+                    <div class="metric-value" id="recommended-fte">13.8</div>
+                    <div class="metric-label">Recommended FTE</div>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h3>Top Accounts by Volume (Monthly Average)</h3>
+                <div id="volume-chart" class="bar-chart"></div>
+            </div>
+
+            <div class="data-table">
+                <h2>Quick Reference: FTE Requirements by Scenario</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Scenario</th>
+                            <th>Base FTE</th>
+                            <th>With 20% Buffer</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="scenario-badge low">LOW (P25)</span></td>
+                            <td>7.5</td>
+                            <td>9.0</td>
+                            <td>Conservative baseline for quiet periods</td>
+                        </tr>
+                        <tr>
+                            <td><span class="scenario-badge medium">MEDIUM (P50)</span></td>
+                            <td>11.5</td>
+                            <td>13.8</td>
+                            <td>Expected typical workload</td>
+                        </tr>
+                        <tr>
+                            <td><span class="scenario-badge high">HIGH (P90)</span></td>
+                            <td>25.7</td>
+                            <td>30.9</td>
+                            <td>Peak demand coverage</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Historical Analysis Tab -->
+        <div id="historical" class="content">
+            <div class="data-table">
+                <h2>Historical Performance by Account</h2>
+                <div id="historical-table-container"></div>
+            </div>
+
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h3>Job Complexity Distribution</h3>
+                    <div id="complexity-chart"></div>
+                </div>
+                <div class="insight-card">
+                    <h3>Job Type Breakdown</h3>
+                    <div id="jobtype-chart"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scenario Builder Tab -->
+        <div id="scenarios" class="content">
+            <div class="preset-scenarios">
+                <button class="preset-btn" onclick="loadPreset('current')">Current State</button>
+                <button class="preset-btn" onclick="loadPreset('growth')">Moderate Growth</button>
+                <button class="preset-btn" onclick="loadPreset('aggressive')">Aggressive Growth</button>
+                <button class="preset-btn" onclick="loadPreset('kroger90')">Kroger 90 Campaigns</button>
+            </div>
+
+            <div class="builder-grid">
+                <!-- Account Adjusters Panel -->
+                <div class="panel">
+                    <h2>📊 Account Projections</h2>
+                    <div id="account-adjusters"></div>
+                </div>
+
+                <!-- Results Panel -->
+                <div class="panel">
+                    <h2>📈 Projected Requirements</h2>
+                    
+                    <div class="results-panel">
+                        <h3>Total FTE Requirements</h3>
+                        <div class="results-grid">
+                            <div class="result-card">
+                                <div class="result-number" id="total-base">10.4</div>
+                                <div class="result-label">Base FTEs</div>
+                            </div>
+                            <div class="result-card highlight">
+                                <div class="result-number" id="total-recommended">12.5</div>
+                                <div class="result-label">Recommended</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-number" id="total-peak">15.6</div>
+                                <div class="result-label">Peak Coverage</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="results-panel">
+                        <h3>Comparison: Historical vs Projected</h3>
+                        <table id="comparison-table" class="comparison-table">
+                            <!-- Populated by JavaScript -->
+                        </table>
+                    </div>
+
+                    <div class="results-panel">
+                        <h3>Monthly Capacity Metrics</h3>
+                        <div class="results-grid">
+                            <div class="result-card">
+                                <div class="result-number" id="total-hours-scenario">1,664</div>
+                                <div class="result-label">Total Hours</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-number" id="utilization">100%</div>
+                                <div class="result-label">Utilization</div>
+                            </div>
+                            <div class="result-card">
+                                <div class="result-number" id="campaigns-total">247</div>
+                                <div class="result-label">Campaigns</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Strategic Insights Tab -->
+        <div id="insights" class="content">
+            <div class="insights-grid">
+                <div class="insight-card">
+                    <h3>🎯 Key Findings</h3>
+                    <ul class="insight-list">
+                        <li>Tesco/TESCO combined: Largest account at 2,737 historical jobs</li>
+                        <li>Unite shows extreme volatility: 10-741 hours/month range</li>
+                        <li>66.5% of jobs are "Basic" complexity - automation opportunity</li>
+                        <li>Adapt & Looping represent 97.4% of all job types</li>
+                        <li>Q4 historically shows 40% increase in volume</li>
+                    </ul>
+                </div>
+
+                <div class="insight-card">
+                    <h3>📈 Growth Opportunities</h3>
+                    <ul class="insight-list">
+                        <li>Kroger scaling to 90 campaigns = +1.8 FTE requirement</li>
+                        <li>20% growth across all accounts = +2.1 FTE requirement</li>
+                        <li>Winning similar account to Unilever = +1.0 FTE</li>
+                        <li>Peak season planning requires 50% flex capacity</li>
+                        <li>Cross-training essential for volatile accounts</li>
+                    </ul>
+                </div>
+
+                <div class="insight-card">
+                    <h3>⚠️ Risk Factors</h3>
+                    <ul class="insight-list">
+                        <li>40% of accounts can spike 3x above median volume</li>
+                        <li>Unite's 741-hour peak suggests overflow planning needed</li>
+                        <li>Kroger shows high variability (47-424 hours/month)</li>
+                        <li>20% buffer essential for unlisted smaller accounts</li>
+                        <li>Seasonal patterns require flexible staffing model</li>
+                    </ul>
+                </div>
+
+                <div class="insight-card">
+                    <h3>💡 Strategic Recommendations</h3>
+                    <ul class="insight-list">
+                        <li>Base staffing: 14 FTEs (Medium + 20% buffer)</li>
+                        <li>Maintain 5-7 contractor pool for peaks</li>
+                        <li>Dedicated Tesco team: 4 FTEs minimum</li>
+                        <li>Automate Basic complexity jobs (66.5% of volume)</li>
+                        <li>Implement capacity monitoring dashboard</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="data-table">
+                <h2>Scenario Planning Matrix</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Business Scenario</th>
+                            <th>FTE Impact</th>
+                            <th>Total FTE Needed</th>
+                            <th>Action Required</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Current State</td>
+                            <td>Baseline</td>
+                            <td>13.8</td>
+                            <td>Maintain current team</td>
+                        </tr>
+                        <tr>
+                            <td>Kroger scales to 90 campaigns</td>
+                            <td>+1.8</td>
+                            <td>15.6</td>
+                            <td>Hire 2 specialists</td>
+                        </tr>
+                        <tr>
+                            <td>20% growth all accounts</td>
+                            <td>+2.1</td>
+                            <td>15.9</td>
+                            <td>Hire 2-3 generalists</td>
+                        </tr>
+                        <tr>
+                            <td>Win new major account</td>
+                            <td>+1.0-2.0</td>
+                            <td>14.8-15.8</td>
+                            <td>Hire 1-2 dedicated</td>
+                        </tr>
+                        <tr>
+                            <td>10% efficiency improvement</td>
+                            <td>-1.4</td>
+                            <td>12.4</td>
+                            <td>Redeploy resources</td>
+                        </tr>
+                        <tr>
+                            <td>Q4 Peak Season</td>
+                            <td>+5.5</td>
+                            <td>19.3</td>
+                            <td>Engage contractor pool</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include Scripts -->
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
