@@ -20,58 +20,67 @@
 const HOURS_PER_FTE_MONTH = 160;
 const MONTHS_PER_YEAR = 12;
 
-// Historical data baselines
+        // Historical data baselines - UPDATED with recent performance
 const historicalData = {
     tesco: { 
-        campaigns: 138, 
-        hours: 553, 
+        campaigns: 107,  // Recent 6-month average
+        hours: 428,      // 107 campaigns * 4 hours
         avgHours: 4.0, 
-        fte: 3.6,
-        p25: 479,
-        p50: 581,
-        p90: 747
+        fte: 2.7,        // Actual current
+        p25: 340,        // 85 campaigns * 4 hours
+        p50: 428,        // 107 campaigns * 4 hours
+        p90: 624         // 156 campaigns * 4 hours
     },
     kroger: { 
-        campaigns: 39, 
-        hours: 161, 
-        avgHours: 4.1, 
-        fte: 0.7,
-        p25: 47,
-        p50: 116,
-        p90: 424
+        campaigns: 100,  // Estimated based on Tesco
+        hours: 450,      // Larger network projection
+        avgHours: 4.5, 
+        fte: 2.8,
+        p25: 360,
+        p50: 450,
+        p90: 630
     },
-    unilever: { 
-        campaigns: 70, 
-        hours: 179, 
-        avgHours: 2.5, 
-        fte: 1.0,
-        p25: 108,
-        p50: 163,
-        p90: 342
+    unite: {         // Updated name from unilever
+        campaigns: 170,  // Based on 850 hours recent
+        hours: 850,      // Recent 2-month average
+        avgHours: 5.0, 
+        fte: 5.3,
+        p25: 110,
+        p50: 315,
+        p90: 850
     },
     barrows: {
-        campaigns: 45,
-        hours: 223,
-        avgHours: 4.9,
+        campaigns: 96,   // Based on 480 hours
+        hours: 480,      // Current steady state
+        avgHours: 5.0,
+        fte: 3.0,
+        p25: 350,
+        p50: 480,
+        p90: 900         // With Clicks win
+    },
+    walgreens: {
+        campaigns: 35,
+        hours: 210,      // Current 2 FTE worth
+        avgHours: 6.0,
         fte: 1.3,
-        p25: 138,
-        p50: 206,
-        p90: 423
+        p25: 70,
+        p50: 210,
+        p90: 420
     },
     others: { 
-        hours: 820, 
-        fte: 5.1,
-        accounts: 11
+        hours: 1600,     // Remaining accounts
+        fte: 10.0,       // Current allocation
+        accounts: 8
     }
 };
 
-// Top accounts for volume chart
+// Top accounts for volume chart - UPDATED with recent data
 const topAccounts = [
-    { name: 'Tesco/TESCO Combined', hours: 882, percentage: 100 },
-    { name: 'Barrows US', hours: 223, percentage: 25 },
-    { name: 'Unilever', hours: 179, percentage: 20 },
-    { name: 'Unite', hours: 166, percentage: 19 },
-    { name: 'Kroger', hours: 161, percentage: 18 }
+    { name: 'Unite/BNA Studio', hours: 850, percentage: 100 },
+    { name: 'Barrows SA', hours: 480, percentage: 56 },
+    { name: 'Tesco', hours: 428, percentage: 50 },
+    { name: 'Kroger (Jan 2025)', hours: 450, percentage: 53 },
+    { name: 'Walgreens', hours: 210, percentage: 25 }
 ];
 
 // ===== Initialization =====
@@ -111,66 +120,145 @@ function switchTab(event, tabName) {
 
 // ===== Initialize Dashboard =====
 function initializeDashboard() {
-    // Create volume chart
-    const volumeChart = document.getElementById('volume-chart');
-    if (volumeChart) {
-        volumeChart.innerHTML = topAccounts.map(account => `
-            <div class="bar" style="width: ${account.percentage}%;">
-                <span>${account.name}</span>
-                <span>${account.hours} hours/month</span>
-            </div>
-        `).join('');
-    }
+    // Volume chart is now static HTML in dashboard.html
+    // No need to generate it dynamically
 }
 
-// ===== Initialize Charts =====
+// ===== Initialize Charts and Pivot Table =====
 function initializeCharts() {
-    // Complexity chart
-    const complexityChart = document.getElementById('complexity-chart');
-    if (complexityChart) {
-        const complexityData = [
-            { name: 'Basic', value: 66.5, color: '#4CAF50' },
-            { name: 'Premium', value: 14.8, color: '#2196F3' },
-            { name: 'Standard', value: 13.6, color: '#FF9800' },
-            { name: 'Advanced', value: 1.4, color: '#F44336' }
-        ];
-        
-        complexityChart.innerHTML = complexityData.map(item => `
-            <div style="margin: 10px 0;">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                    <span>${item.name}</span>
-                    <span>${item.value}%</span>
-                </div>
-                <div style="background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
-                    <div style="width: ${item.value}%; height: 100%; background: ${item.color};"></div>
-                </div>
-            </div>
-        `).join('');
-    }
+    // Create Pivot Table
+    createPivotTable();
+}
+
+// ===== Create Pivot Table =====
+function createPivotTable() {
+    const pivotContainer = document.getElementById('pivot-table-container');
+    if (!pivotContainer) return;
     
-    // Job type chart
-    const jobtypeChart = document.getElementById('jobtype-chart');
-    if (jobtypeChart) {
-        const jobtypeData = [
-            { name: 'Adapt', value: 61.5, color: '#667eea' },
-            { name: 'Looping', value: 35.9, color: '#764ba2' },
-            { name: 'Storyboarding', value: 15.2, color: '#f093fb' },
-            { name: 'Design', value: 8.4, color: '#4CAF50' },
-            { name: 'Sizzle Video', value: 6.1, color: '#FF5722' }
-        ];
+    // Pivot data based on your screenshot
+    const pivotData = [
+        { jobType: '3D', complexity: '', mediaTime: 28, count: 18, avgTime: 1.56 },
+        { jobType: '3D', complexity: 'Basic', mediaTime: 108, count: 8, avgTime: 13.50 },
+        { jobType: '3D', complexity: 'Free', mediaTime: 73, count: 4, avgTime: 18.25 },
+        { jobType: '3D', complexity: 'Premium', mediaTime: 777, count: 40, avgTime: 19.43 },
+        { jobType: '3D', complexity: 'Standard', mediaTime: 94, count: 5, avgTime: 18.80 },
+        { jobType: 'Adapt', complexity: '', mediaTime: 95.5, count: 82, avgTime: 1.16 },
+        { jobType: 'Adapt', complexity: 'Advanced', mediaTime: 325, count: 66, avgTime: 4.92 },
+        { jobType: 'Adapt', complexity: 'Basic', mediaTime: 4079.7, count: 3541, avgTime: 1.15 },
+        { jobType: 'Adapt', complexity: 'Free', mediaTime: 102, count: 91, avgTime: 1.12 },
+        { jobType: 'Adapt', complexity: 'Premium', mediaTime: 362.5, count: 146, avgTime: 2.48 },
+        { jobType: 'Adapt', complexity: 'Standard', mediaTime: 2035, count: 715, avgTime: 2.85 },
+        { jobType: 'Admin', complexity: '', mediaTime: 863, count: 61, avgTime: 14.15 },
+        { jobType: 'B-Link', complexity: '', mediaTime: 1359.5, count: 166, avgTime: 8.19 },
+        { jobType: 'Deck', complexity: '', mediaTime: 513, count: 71, avgTime: 7.23 },
+        { jobType: 'Design', complexity: '', mediaTime: 719.5, count: 82, avgTime: 8.77 },
+        { jobType: 'Dynamic', complexity: '', mediaTime: 134, count: 19, avgTime: 7.05 },
+        { jobType: 'LABS', complexity: '', mediaTime: 58, count: 15, avgTime: 3.87 },
+        { jobType: 'Looping', complexity: '', mediaTime: 4, count: 3, avgTime: 1.33 },
+        { jobType: 'Looping', complexity: 'Advanced', mediaTime: 394, count: 25, avgTime: 15.76 },
+        { jobType: 'Looping', complexity: 'Basic', mediaTime: 8362, count: 1344, avgTime: 6.22 },
+        { jobType: 'Looping', complexity: 'Free', mediaTime: 107, count: 11, avgTime: 9.73 },
+        { jobType: 'Looping', complexity: 'Premium', mediaTime: 1741.5, count: 183, avgTime: 9.52 },
+        { jobType: 'Looping', complexity: 'Standard', mediaTime: 2288.5, count: 268, avgTime: 8.54 },
+        { jobType: 'RnD', complexity: '', mediaTime: 249, count: 22, avgTime: 11.32 },
+        { jobType: 'Sizzle Video', complexity: '', mediaTime: 7, count: 1, avgTime: 7.00 },
+        { jobType: 'Sizzle Video', complexity: 'Basic', mediaTime: 98, count: 3, avgTime: 32.67 },
+        { jobType: 'Sizzle Video', complexity: 'Free', mediaTime: 6, count: 1, avgTime: 6.00 },
+        { jobType: 'Sizzle Video', complexity: 'Premium', mediaTime: 3928, count: 208, avgTime: 18.88 },
+        { jobType: 'Storeback', complexity: '', mediaTime: 485, count: 302, avgTime: 1.61 },
+        { jobType: 'Storyboarding', complexity: '', mediaTime: 373.5, count: 106, avgTime: 3.52 },
+        { jobType: 'Video Edit', complexity: '', mediaTime: 269, count: 28, avgTime: 9.61 }
+    ];
+    
+    // Group data by job type for summary
+    const jobTypeSummary = {};
+    pivotData.forEach(row => {
+        if (!jobTypeSummary[row.jobType]) {
+            jobTypeSummary[row.jobType] = {
+                totalTime: 0,
+                totalCount: 0,
+                complexities: []
+            };
+        }
+        jobTypeSummary[row.jobType].totalTime += row.mediaTime;
+        jobTypeSummary[row.jobType].totalCount += row.count;
+        if (row.complexity) {
+            jobTypeSummary[row.jobType].complexities.push(row);
+        }
+    });
+    
+    // Create the HTML table
+    let tableHTML = `
+        <table style="width: 100%; font-size: 0.9rem;">
+            <thead>
+                <tr>
+                    <th style="text-align: left;">Job Type</th>
+                    <th style="text-align: left;">Complexity</th>
+                    <th style="text-align: right;">Media Hours</th>
+                    <th style="text-align: right;">Job Count</th>
+                    <th style="text-align: right;">Avg Hours/Job</th>
+                    <th style="text-align: right;">% of Total</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+    
+    const grandTotal = { time: 30043.2, count: 7636 };
+    
+    // Sort job types by total count
+    const sortedJobTypes = Object.entries(jobTypeSummary)
+        .sort((a, b) => b[1].totalCount - a[1].totalCount);
+    
+    sortedJobTypes.forEach(([jobType, summary]) => {
+        // Job type summary row
+        const percentage = ((summary.totalCount / grandTotal.count) * 100).toFixed(1);
+        const avgTime = (summary.totalTime / summary.totalCount).toFixed(2);
         
-        jobtypeChart.innerHTML = jobtypeData.map(item => `
-            <div style="margin: 10px 0;">
-                <div style="display: flex; justify-content: space-between; margin-bottom: 5px;">
-                    <span>${item.name}</span>
-                    <span>${item.value}%</span>
-                </div>
-                <div style="background: rgba(255,255,255,0.1); height: 8px; border-radius: 4px; overflow: hidden;">
-                    <div style="width: ${item.value}%; height: 100%; background: ${item.color};"></div>
-                </div>
-            </div>
-        `).join('');
-    }
+        tableHTML += `
+            <tr style="background: rgba(102, 126, 234, 0.1); font-weight: 600;">
+                <td><strong>${jobType}</strong></td>
+                <td>Total</td>
+                <td style="text-align: right;">${summary.totalTime.toFixed(1)}</td>
+                <td style="text-align: right;">${summary.totalCount}</td>
+                <td style="text-align: right;">${avgTime}</td>
+                <td style="text-align: right;">${percentage}%</td>
+            </tr>
+        `;
+        
+        // Complexity breakdown for this job type
+        const complexities = pivotData.filter(row => row.jobType === jobType && row.complexity);
+        complexities.sort((a, b) => b.count - a.count);
+        
+        complexities.forEach(row => {
+            const rowPercentage = ((row.count / grandTotal.count) * 100).toFixed(2);
+            tableHTML += `
+                <tr>
+                    <td style="padding-left: 20px;"></td>
+                    <td>${row.complexity || '-'}</td>
+                    <td style="text-align: right;">${row.mediaTime.toFixed(1)}</td>
+                    <td style="text-align: right;">${row.count}</td>
+                    <td style="text-align: right;">${row.avgTime.toFixed(2)}</td>
+                    <td style="text-align: right; color: #888;">${rowPercentage}%</td>
+                </tr>
+            `;
+        });
+    });
+    
+    // Grand total row
+    tableHTML += `
+            <tr style="background: rgba(102, 126, 234, 0.2); font-weight: bold; border-top: 2px solid rgba(102, 126, 234, 0.3);">
+                <td><strong>GRAND TOTAL</strong></td>
+                <td></td>
+                <td style="text-align: right;"><strong>${grandTotal.time.toFixed(1)}</strong></td>
+                <td style="text-align: right;"><strong>${grandTotal.count}</strong></td>
+                <td style="text-align: right;"><strong>${(grandTotal.time / grandTotal.count).toFixed(2)}</strong></td>
+                <td style="text-align: right;"><strong>100%</strong></td>
+            </tr>
+        </tbody>
+    </table>
+    `;
+    
+    pivotContainer.innerHTML = tableHTML;
 }
 
 // ===== Initialize Scenario Builder =====
@@ -178,31 +266,37 @@ function initializeScenarioBuilder() {
     const accountAdjusters = document.getElementById('account-adjusters');
     if (!accountAdjusters) return;
     
-    // Create adjusters for main accounts
+    // Create adjusters for main accounts - UPDATED
     const accounts = [
         {
             id: 'tesco',
-            name: 'Tesco (Combined)',
+            name: 'Tesco',
             icon: '🏪',
             data: historicalData.tesco
         },
         {
             id: 'kroger',
-            name: 'Kroger',
+            name: 'Kroger (Jan 2025 Start)',
             icon: '🚀',
             data: historicalData.kroger
         },
         {
-            id: 'unilever',
-            name: 'Unilever',
-            icon: '🧼',
-            data: historicalData.unilever
+            id: 'unite',
+            name: 'Unite/BNA Studio',
+            icon: '🎨',
+            data: historicalData.unite
         },
         {
             id: 'barrows',
-            name: 'Barrows US',
+            name: 'Barrows SA',
             icon: '🏢',
             data: historicalData.barrows
+        },
+        {
+            id: 'walgreens',
+            name: 'Walgreens',
+            icon: '💊',
+            data: historicalData.walgreens
         }
     ];
     
@@ -211,18 +305,33 @@ function initializeScenarioBuilder() {
             <h3>${account.icon} ${account.name}</h3>
             <div class="baseline-info">
                 <div class="baseline-stat">
-                    <div class="baseline-label">Historical</div>
-                    <div class="baseline-value">${account.data.campaigns} jobs/mo</div>
+                <div class="baseline-label">Historical</div>
+                <div class="baseline-value">${account.data.campaigns} jobs/mo</div>
                 </div>
                 <div class="baseline-stat">
-                    <div class="baseline-label">Avg Hours</div>
-                    <div class="baseline-value">${account.data.hours} hrs/mo</div>
+                <div class="baseline-label">Avg Hours</div>
+                <div class="baseline-value">${account.data.hours} hrs/mo</div>
                 </div>
                 <div class="baseline-stat">
-                    <div class="baseline-label">Current FTE</div>
-                    <div class="baseline-value">${account.data.fte}</div>
+                <div class="baseline-label">Current FTE</div>
+                <div class="baseline-value">${account.data.fte}</div>
                 </div>
-            </div>
+                </div>
+                        ${account.id === 'tesco' ? `
+                        <div class="upstream-info" style="background: rgba(102, 126, 234, 0.1); padding: 10px; border-radius: 8px; margin-bottom: 15px;">
+                            <div style="font-size: 0.85rem; color: #888; margin-bottom: 5px;">Upstream Work (2024 avg)</div>
+                            <div style="display: flex; justify-content: space-around;">
+                                <div>
+                                    <span style="color: #667eea; font-weight: 600;">GD: 72%</span>
+                                    <span style="color: #888; font-size: 0.8rem;"> (2.2 hrs/job)</span>
+                                </div>
+                                <div>
+                                    <span style="color: #764ba2; font-weight: 600;">AD: 53%</span>
+                                    <span style="color: #888; font-size: 0.8rem;"> (1.9 hrs/job)</span>
+                                </div>
+                            </div>
+                        </div>
+                        ` : ''}
             <div class="control-group">
                 <label>Projected Monthly Campaigns</label>
                 <div class="control-row">
@@ -314,30 +423,35 @@ function initializeScenarioBuilder() {
 
 // ===== Update Functions =====
 function updateProjections() {
-    const accounts = ['tesco', 'kroger', 'unilever', 'barrows'];
+    const accounts = ['tesco', 'kroger', 'unite', 'barrows', 'walgreens'];
     let totalBaseFTE = 0;
     let totalHours = 0;
     let totalCampaigns = 0;
     
     accounts.forEach(account => {
-        const campaigns = parseFloat(document.getElementById(`${account}-campaigns`).value);
-        const hours = parseFloat(document.getElementById(`${account}-hours`).value);
+        const campaignsEl = document.getElementById(`${account}-campaigns`);
+        const hoursEl = document.getElementById(`${account}-hours`);
         
-        // Update number inputs
-        document.getElementById(`${account}-campaigns-num`).value = campaigns;
-        document.getElementById(`${account}-hours-num`).value = hours;
-        
-        // Calculate monthly hours and FTE
-        const monthlyHours = campaigns * hours;
-        const fte = monthlyHours / HOURS_PER_FTE_MONTH;
-        
-        // Update displays
-        document.getElementById(`${account}-fte`).textContent = fte.toFixed(1) + ' FTE';
-        document.getElementById(`${account}-hours-display`).textContent = hours.toFixed(1) + ' hrs';
-        
-        totalBaseFTE += fte;
-        totalHours += monthlyHours;
-        totalCampaigns += campaigns;
+        if (campaignsEl && hoursEl) {
+            const campaigns = parseFloat(campaignsEl.value);
+            const hours = parseFloat(hoursEl.value);
+            
+            // Update number inputs
+            document.getElementById(`${account}-campaigns-num`).value = campaigns;
+            document.getElementById(`${account}-hours-num`).value = hours;
+            
+            // Calculate monthly hours and FTE
+            const monthlyHours = campaigns * hours;
+            const fte = monthlyHours / HOURS_PER_FTE_MONTH;
+            
+            // Update displays
+            document.getElementById(`${account}-fte`).textContent = fte.toFixed(1) + ' FTE';
+            document.getElementById(`${account}-hours-display`).textContent = hours.toFixed(1) + ' hrs';
+            
+            totalBaseFTE += fte;
+            totalHours += monthlyHours;
+            totalCampaigns += campaigns;
+        }
     });
     
     // Handle Others
@@ -375,8 +489,15 @@ function updateFromNumber(account) {
     if (account === 'others') {
         document.getElementById('others-growth').value = document.getElementById('others-growth-num').value;
     } else {
-        document.getElementById(`${account}-campaigns`).value = document.getElementById(`${account}-campaigns-num`).value;
-        document.getElementById(`${account}-hours`).value = document.getElementById(`${account}-hours-num`).value;
+        const campaigns = document.getElementById(`${account}-campaigns-num`).value;
+        const hours = document.getElementById(`${account}-hours-num`).value;
+        
+        if (document.getElementById(`${account}-campaigns`)) {
+            document.getElementById(`${account}-campaigns`).value = campaigns;
+        }
+        if (document.getElementById(`${account}-hours`)) {
+            document.getElementById(`${account}-hours`).value = hours;
+        }
     }
     updateProjections();
 }
@@ -385,7 +506,7 @@ function updateComparisonTable() {
     const table = document.getElementById('comparison-table');
     if (!table) return;
     
-    const accounts = ['tesco', 'kroger', 'unilever', 'barrows'];
+    const accounts = ['tesco', 'kroger', 'unite', 'barrows', 'walgreens'];
     let totalHistorical = 0;
     let totalProjected = 0;
     
@@ -393,7 +514,7 @@ function updateComparisonTable() {
         <thead>
             <tr>
                 <th>Account</th>
-                <th>Historical FTE</th>
+                <th>Current FTE</th>
                 <th>Projected FTE</th>
                 <th>Change</th>
             </tr>
@@ -403,37 +524,47 @@ function updateComparisonTable() {
     
     accounts.forEach(account => {
         const historical = historicalData[account].fte;
-        const campaigns = parseFloat(document.getElementById(`${account}-campaigns`)?.value || historicalData[account].campaigns);
-        const hours = parseFloat(document.getElementById(`${account}-hours`)?.value || historicalData[account].avgHours);
-        const projected = (campaigns * hours) / HOURS_PER_FTE_MONTH;
-        const change = ((projected - historical) / historical * 100).toFixed(0);
+        const campaignsEl = document.getElementById(`${account}-campaigns`);
+        const hoursEl = document.getElementById(`${account}-hours`);
         
-        totalHistorical += historical;
-        totalProjected += projected;
-        
-        let changeClass = 'neutral';
-        let changeText = 'No change';
-        
-        if (Math.abs(change) >= 5) {
-            if (change > 0) {
-                changeClass = 'increase';
-                changeText = `+${change}%`;
-            } else {
-                changeClass = 'decrease';
-                changeText = `${change}%`;
+        if (campaignsEl && hoursEl) {
+            const campaigns = parseFloat(campaignsEl.value || historicalData[account].campaigns);
+            const hours = parseFloat(hoursEl.value || historicalData[account].avgHours);
+            const projected = (campaigns * hours) / HOURS_PER_FTE_MONTH;
+            const change = ((projected - historical) / historical * 100).toFixed(0);
+            
+            totalHistorical += historical;
+            totalProjected += projected;
+            
+            let changeClass = 'neutral';
+            let changeText = 'No change';
+            
+            if (Math.abs(change) >= 5) {
+                if (change > 0) {
+                    changeClass = 'increase';
+                    changeText = `+${change}%`;
+                } else {
+                    changeClass = 'decrease';
+                    changeText = `${change}%`;
+                }
             }
+            
+            const displayName = account.charAt(0).toUpperCase() + account.slice(1);
+            const accountName = displayName === 'Unite' ? 'Unite/BNA' : 
+                               displayName === 'Barrows' ? 'Barrows SA' : 
+                               displayName;
+            
+            tableHTML += `
+                <tr>
+                    <td>${accountName}</td>
+                    <td>${historical.toFixed(1)}</td>
+                    <td>${projected.toFixed(1)}</td>
+                    <td style="color: ${changeClass === 'increase' ? '#FF5722' : changeClass === 'decrease' ? '#4CAF50' : '#888'};">
+                        ${changeText}
+                    </td>
+                </tr>
+            `;
         }
-        
-        tableHTML += `
-            <tr>
-                <td>${account.charAt(0).toUpperCase() + account.slice(1)}</td>
-                <td>${historical.toFixed(1)}</td>
-                <td>${projected.toFixed(1)}</td>
-                <td style="color: ${changeClass === 'increase' ? '#FF5722' : changeClass === 'decrease' ? '#4CAF50' : '#888'};">
-                    ${changeText}
-                </td>
-            </tr>
-        `;
     });
     
     // Add Others
@@ -474,31 +605,35 @@ function updateComparisonTable() {
 function loadPreset(preset) {
     const scenarios = {
         current: {
-            tesco: { campaigns: 138, hours: 4 },
-            kroger: { campaigns: 39, hours: 4 },
-            unilever: { campaigns: 70, hours: 2.5 },
-            barrows: { campaigns: 45, hours: 4.9 },
+            tesco: { campaigns: 107, hours: 4 },
+            kroger: { campaigns: 0, hours: 4.5 },  // Not started yet
+            unite: { campaigns: 170, hours: 5 },   // 850 hours current
+            barrows: { campaigns: 96, hours: 5 },  // 480 hours current
+            walgreens: { campaigns: 35, hours: 6 },
             others: { growth: 1 }
         },
         growth: {
-            tesco: { campaigns: 160, hours: 4 },
-            kroger: { campaigns: 60, hours: 4.5 },
-            unilever: { campaigns: 85, hours: 2.5 },
-            barrows: { campaigns: 55, hours: 5 },
+            tesco: { campaigns: 120, hours: 4 },
+            kroger: { campaigns: 120, hours: 4.5 }, // Jan 2025 launch
+            unite: { campaigns: 170, hours: 5 },    // Maintaining high level
+            barrows: { campaigns: 96, hours: 5 },
+            walgreens: { campaigns: 40, hours: 6 },
             others: { growth: 1.2 }
         },
         aggressive: {
-            tesco: { campaigns: 180, hours: 4.5 },
-            kroger: { campaigns: 90, hours: 5 },
-            unilever: { campaigns: 100, hours: 3 },
-            barrows: { campaigns: 70, hours: 5.5 },
+            tesco: { campaigns: 150, hours: 4 },
+            kroger: { campaigns: 150, hours: 4.5 }, // Full scale
+            unite: { campaigns: 200, hours: 5 },    // Further growth
+            barrows: { campaigns: 180, hours: 5 },  // Wins Clicks
+            walgreens: { campaigns: 50, hours: 6 },
             others: { growth: 1.5 }
         },
         kroger90: {
-            tesco: { campaigns: 138, hours: 4 },
-            kroger: { campaigns: 90, hours: 4.5 },
-            unilever: { campaigns: 70, hours: 2.5 },
-            barrows: { campaigns: 45, hours: 4.9 },
+            tesco: { campaigns: 107, hours: 4 },
+            kroger: { campaigns: 90, hours: 4.5 },  // Your specific scenario
+            unite: { campaigns: 170, hours: 5 },
+            barrows: { campaigns: 96, hours: 5 },
+            walgreens: { campaigns: 35, hours: 6 },
             others: { growth: 1.1 }
         }
     };

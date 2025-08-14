@@ -647,6 +647,68 @@ input[type="number"] {
     font-weight: bold;
 }
 
+/* ===== Timeline Chart ===== */
+.timeline-chart {
+    margin-top: 20px;
+}
+
+.timeline-item {
+    margin: 15px 0;
+    display: grid;
+    grid-template-columns: 200px 1fr;
+    gap: 20px;
+    align-items: center;
+}
+
+.timeline-label {
+    color: var(--text-secondary);
+    font-weight: 600;
+    text-align: right;
+}
+
+.timeline-bar {
+    background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+    padding: 12px 20px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    position: relative;
+}
+
+.timeline-bar:hover {
+    transform: translateX(10px);
+    box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+}
+
+.timeline-bar span {
+    position: relative;
+    z-index: 1;
+}
+
+/* ===== Pivot Table Styles ===== */
+#pivot-table-container table {
+    font-family: 'Inter', monospace;
+}
+
+#pivot-table-container tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+#pivot-table-container tbody tr:hover {
+    background: rgba(102, 126, 234, 0.05) !important;
+}
+
+#pivot-table-container td:first-child {
+    font-weight: 500;
+}
+
+#pivot-table-container th {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
 /* ===== Responsive Design ===== */
 @media (max-width: 1024px) {
     .builder-grid {
